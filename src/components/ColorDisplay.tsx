@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { ColorInfo } from '../utils/colorExtraction';
+import ColorMixer from './ColorMixer';
 import '../styles/ColorDisplay.css';
 
 interface ColorDisplayProps {
@@ -6,9 +8,15 @@ interface ColorDisplayProps {
 }
 
 export default function ColorDisplay({ colors }: ColorDisplayProps) {
+  const [selectedColorIndex, setSelectedColorIndex] = useState<number | null>(null);
+
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     alert(`복사되었습니다: ${text}`);
+  };
+
+  const handleColorSelect = (index: number) => {
+    setSelectedColorIndex(selectedColorIndex === index ? null : index);
   };
 
   if (colors.length === 0) {
@@ -21,43 +29,58 @@ export default function ColorDisplay({ colors }: ColorDisplayProps) {
 
       <div className="color-palette">
         {colors.map((color, index) => (
-          <div key={index} className="color-card">
+          <div key={index} className="color-card-wrapper">
             <div
-              className="color-swatch"
-              style={{
-                backgroundColor: `rgb(${Math.round(color.rgb.r)}, ${Math.round(color.rgb.g)}, ${Math.round(color.rgb.b)})`
-              }}
-            />
+              className={`color-card ${selectedColorIndex === index ? 'selected' : ''}`}
+              onClick={() => handleColorSelect(index)}
+            >
+              <div
+                className="color-swatch"
+                style={{
+                  backgroundColor: `rgb(${Math.round(color.rgb.r)}, ${Math.round(color.rgb.g)}, ${Math.round(color.rgb.b)})`
+                }}
+              />
 
-            <div className="color-info">
-              <div className="color-format">
-                <strong>HEX</strong>
-                <span onClick={() => copyToClipboard(color.hex)} className="copyable">
-                  {color.hex}
-                </span>
+              <div className="color-info">
+                <div className="color-format">
+                  <strong>HEX</strong>
+                  <span onClick={(e) => { e.stopPropagation(); copyToClipboard(color.hex); }} className="copyable">
+                    {color.hex}
+                  </span>
+                </div>
+
+                <div className="color-format">
+                  <strong>RGB</strong>
+                  <span onClick={(e) => { e.stopPropagation(); copyToClipboard(`rgb(${Math.round(color.rgb.r)}, ${Math.round(color.rgb.g)}, ${Math.round(color.rgb.b)})`); }} className="copyable">
+                    {Math.round(color.rgb.r)}, {Math.round(color.rgb.g)}, {Math.round(color.rgb.b)}
+                  </span>
+                </div>
+
+                <div className="color-format">
+                  <strong>CMYK</strong>
+                  <span onClick={(e) => { e.stopPropagation(); copyToClipboard(`cmyk(${color.cmyk.c}%, ${color.cmyk.m}%, ${color.cmyk.y}%, ${color.cmyk.k}%)`); }} className="copyable">
+                    C:{color.cmyk.c}% M:{color.cmyk.m}% Y:{color.cmyk.y}% K:{color.cmyk.k}%
+                  </span>
+                </div>
+
+                <div className="color-format">
+                  <strong>HSL</strong>
+                  <span onClick={(e) => { e.stopPropagation(); copyToClipboard(`hsl(${color.hsl.h}, ${color.hsl.s}%, ${color.hsl.l}%)`); }} className="copyable">
+                    H:{color.hsl.h}° S:{color.hsl.s}% L:{color.hsl.l}%
+                  </span>
+                </div>
               </div>
 
-              <div className="color-format">
-                <strong>RGB</strong>
-                <span onClick={() => copyToClipboard(`rgb(${Math.round(color.rgb.r)}, ${Math.round(color.rgb.g)}, ${Math.round(color.rgb.b)})`)} className="copyable">
-                  {Math.round(color.rgb.r)}, {Math.round(color.rgb.g)}, {Math.round(color.rgb.b)}
-                </span>
-              </div>
-
-              <div className="color-format">
-                <strong>CMYK</strong>
-                <span onClick={() => copyToClipboard(`cmyk(${color.cmyk.c}%, ${color.cmyk.m}%, ${color.cmyk.y}%, ${color.cmyk.k}%)`)} className="copyable">
-                  C:{color.cmyk.c}% M:{color.cmyk.m}% Y:{color.cmyk.y}% K:{color.cmyk.k}%
-                </span>
-              </div>
-
-              <div className="color-format">
-                <strong>HSL</strong>
-                <span onClick={() => copyToClipboard(`hsl(${color.hsl.h}, ${color.hsl.s}%, ${color.hsl.l}%)`)} className="copyable">
-                  H:{color.hsl.h}° S:{color.hsl.s}% L:{color.hsl.l}%
-                </span>
+              <div className="view-recipe-hint">
+                {selectedColorIndex === index ? '⬆️ 조합 레시피 닫기' : '⬇️ 조합 레시피 보기'}
               </div>
             </div>
+
+            {selectedColorIndex === index && (
+              <div className="color-mixer-container">
+                <ColorMixer color={color} />
+              </div>
+            )}
           </div>
         ))}
       </div>
